@@ -195,7 +195,7 @@ C-----------------------------------------------
      .   FSAV9, FSAV10, FSAV11, FSAV12, FSAV13, FSAV14, FSAV15,
      .   FSAV22, FSAV23, FSAV24, FFO,
      .   VV,AX1,AX2,AY1,AY2,AZ1,AZ2,AX,AY,AZ,
-     .   AREA,P,VV1,VV2,DMU, DTI2,H00 ,A0X,A0Y,A0Z,RX,RY,RZ,
+     .   AREA,P,FVEL,VV1,VV2,DMU, DTI2,H00 ,A0X,A0Y,A0Z,RX,RY,RZ,
      .   ANX,ANY,ANZ,AAN,AAX,AAY,AAZ ,RR,RS,AAA
       my_real
      .   PREC,NN1,NN2,NN3,NN4,XN1,YN1,ZN1,XN2,YN2,ZN2,XN3,YN3,ZN3,
@@ -1857,6 +1857,11 @@ C++++++++++++++++++++++++++++++++++++++++
 C   Friction coefficient computation
 C++++++++++++++++++++++++++++++++++++++++
 
+C     implicit statics : the velocity is only displacement increment / time step ,
+C     the friction laws are used at zero sliding velocity
+      FVEL = ONE
+      IF (IMPL_S > 0 .AND. IDYNA == 0) FVEL = ZERO
+
       IF(IORTHFRIC == 0) THEN
 C++ Isotropic Friction
 
@@ -1873,7 +1878,7 @@ C---      Viscous friction
             V2 = (VX(I) - N1(I)*AA)**2
      .         + (VY(I) - N2(I)*AA)**2
      .         + (VZ(I) - N3(I)*AA)**2
-            VV  = SQRT(MAX(EM30,V2))
+            VV  = FVEL*SQRT(MAX(EM30,V2))
             AX1 = X(1,IRECT(3,IE)) - X(1,IRECT(1,IE))
             AY1 = X(2,IRECT(3,IE)) - X(2,IRECT(1,IE))
             AZ1 = X(3,IRECT(3,IE)) - X(3,IRECT(1,IE))
@@ -1886,7 +1891,7 @@ C---      Viscous friction
             AREA = HALF*SQRT(AX*AX+AY*AY+AZ*AZ)
             P = -FNI(I)/AREA
             XMU(I) = FRICC(I) + (FRIC_COEFS(I,1) + FRIC_COEFS(I,4)*P ) * P
-     .             +(FRIC_COEFS(I,2) + FRIC_COEFS(I,3)*P) * VV + FRIC_COEFS(I,5)*V2
+     .             +(FRIC_COEFS(I,2) + FRIC_COEFS(I,3)*P) * VV + FRIC_COEFS(I,5)*V2*FVEL
             XMU(I) = MAX(XMU(I),EM30)
           ENDDO
         ELSEIF(MFROT==2)THEN
@@ -1897,7 +1902,7 @@ C---        Darmstad Law
             V2 = (VX(I) - N1(I)*AA)**2
      .         + (VY(I) - N2(I)*AA)**2
      .         + (VZ(I) - N3(I)*AA)**2
-            VV = SQRT(MAX(EM30,V2))
+            VV = FVEL*SQRT(MAX(EM30,V2))
             AX1 = X(1,IRECT(3,IE)) - X(1,IRECT(1,IE))
             AY1 = X(2,IRECT(3,IE)) - X(2,IRECT(1,IE))
             AZ1 = X(3,IRECT(3,IE)) - X(3,IRECT(1,IE))
@@ -1922,7 +1927,7 @@ C---        Renard Law
             V2 = (VX(I) - N1(I)*AA)**2
      .         + (VY(I) - N2(I)*AA)**2
      .         + (VZ(I) - N3(I)*AA)**2
-            VV = SQRT(MAX(EM30,V2))
+            VV = FVEL*SQRT(MAX(EM30,V2))
             IF(VV>=0.AND.VV<=FRIC_COEFS(I,5)) THEN
               DMU = FRIC_COEFS(I,3)-FRIC_COEFS(I,1)
               VV1 = VV / FRIC_COEFS(I,5)
@@ -1946,7 +1951,7 @@ C---        Exponential decay model
             V2 = (VX(I) - N1(I)*AA)**2
      .         + (VY(I) - N2(I)*AA)**2
      .         + (VZ(I) - N3(I)*AA)**2
-            VV = SQRT(MAX(EM30,V2))
+            VV = FVEL*SQRT(MAX(EM30,V2))
             XMU(I) = FRIC_COEFS(I,1)
      .             + (FRICC(I)-FRIC_COEFS(I,1))*EXP(-FRIC_COEFS(I,2)*VV)
             XMU(I) = MAX(XMU(I),EM30)
@@ -1996,7 +2001,7 @@ C---      Viscous friction
             V2 = (VX(I) - N1(I)*AA)**2
      .         + (VY(I) - N2(I)*AA)**2
      .         + (VZ(I) - N3(I)*AA)**2
-            VV  = SQRT(MAX(EM30,V2))
+            VV  = FVEL*SQRT(MAX(EM30,V2))
 
             AX1 = X(1,IRECT(3,IE)) - X(1,IRECT(1,IE))
             AY1 = X(2,IRECT(3,IE)) - X(2,IRECT(1,IE))
@@ -2010,7 +2015,7 @@ C---      Viscous friction
             AREA = HALF*SQRT(AX*AX+AY*AY+AZ*AZ)
             P = -FNI(I)/AREA
             XMU(I) = FRICC(I) + (FRIC_COEFS(I,1) + FRIC_COEFS(I,4)*P ) * P
-     .             +(FRIC_COEFS(I,2) + FRIC_COEFS(I,3)*P) * VV + FRIC_COEFS(I,5)*V2
+     .             +(FRIC_COEFS(I,2) + FRIC_COEFS(I,3)*P) * VV + FRIC_COEFS(I,5)*V2*FVEL
             XMU(I) = MAX(XMU(I),EM30)
           ENDDO
 
@@ -2032,12 +2037,12 @@ c
             P = -FNI(I)/AREA
 c
             V2 = VX(I)*DIR1(I,1) +VY(I)*DIR1(I,2)+VZ(I)*DIR1(I,3)
-            VV  = MAX(EM30,V2)
+            VV  = FVEL*MAX(EM30,V2)
             XMU(I) = FRICC(I) + (FRIC_COEFS(I,1) + FRIC_COEFS(I,4)*P ) * P
      .             +(FRIC_COEFS(I,2) + FRIC_COEFS(I,3)*P) * VV + FRIC_COEFS(I,5)*VV*VV
 
             V2 = VX(I)*DIR2(I,1) +VY(I)*DIR2(I,2)+VZ(I)*DIR2(I,3)
-            VV  = MAX(EM30,V2)
+            VV  = FVEL*MAX(EM30,V2)
             XMU2(I) = FRICC2(I) + (FRIC_COEFS2(I,1) + FRIC_COEFS2(I,4)*P ) * P
      .           +(FRIC_COEFS2(I,2) + FRIC_COEFS2(I,3)*P) * VV + FRIC_COEFS2(I,5)*VV*VV
 
@@ -2076,7 +2081,7 @@ C---        Darmstad LAW
             V2 = (VX(I) - N1(I)*AA)**2
      .         + (VY(I) - N2(I)*AA)**2
      .         + (VZ(I) - N3(I)*AA)**2
-            VV = SQRT(MAX(EM30,V2))
+            VV = FVEL*SQRT(MAX(EM30,V2))
             AX1 = X(1,IRECT(3,IE)) - X(1,IRECT(1,IE))
             AY1 = X(2,IRECT(3,IE)) - X(2,IRECT(1,IE))
             AZ1 = X(3,IRECT(3,IE)) - X(3,IRECT(1,IE))
@@ -2113,14 +2118,14 @@ c
             P = -FNI(I)/AREA
 c
             V2 = VX(I)*DIR1(I,1) +VY(I)*DIR1(I,2)+VZ(I)*DIR1(I,3)
-            VV  = MAX(EM30,V2)
+            VV  = FVEL*MAX(EM30,V2)
             XMU(I) = FRICC(I)
      .             + FRIC_COEFS(I,1)*EXP(FRIC_COEFS(I,2)*VV)*P*P
      .             + FRIC_COEFS(I,3)*EXP(FRIC_COEFS(I,4)*VV)*P
      .             + FRIC_COEFS(I,5)*EXP(FRIC_COEFS(I,6)*VV)
 c
             V2 = VX(I)*DIR2(I,1) +VY(I)*DIR2(I,2)+VZ(I)*DIR2(I,3)
-            VV  = MAX(EM30,V2)
+            VV  = FVEL*MAX(EM30,V2)
             XMU2(I) = FRICC2(I)
      .             + FRIC_COEFS2(I,1)*EXP(FRIC_COEFS2(I,2)*VV)*P*P
      .             + FRIC_COEFS2(I,3)*EXP(FRIC_COEFS2(I,4)*VV)*P
@@ -2159,7 +2164,7 @@ C---        Renard Law
             V2 = (VX(I) - N1(I)*AA)**2
      .         + (VY(I) - N2(I)*AA)**2
      .         + (VZ(I) - N3(I)*AA)**2
-            VV = SQRT(MAX(EM30,V2))
+            VV = FVEL*SQRT(MAX(EM30,V2))
             IF(VV>=0.AND.VV<=FRIC_COEFS(I,5)) THEN
               DMU = FRIC_COEFS(I,3)-FRIC_COEFS(I,1)
               VV1 = VV / FRIC_COEFS(I,5)
@@ -2181,7 +2186,7 @@ C---        Renard Law
             I = INDEXORTH(K)
 c
             V2 = VX(I)*DIR1(I,1) +VY(I)*DIR1(I,2)+VZ(I)*DIR1(I,3)
-            VV  = MAX(EM30,V2)
+            VV  = FVEL*MAX(EM30,V2)
             IF(VV>=0.AND.VV<=FRIC_COEFS(I,5)) THEN
               DMU = FRIC_COEFS(I,3)-FRIC_COEFS(I,1)
               VV1 = VV / FRIC_COEFS(I,5)
@@ -2197,7 +2202,7 @@ c
             ENDIF
 
             V2 = VX(I)*DIR2(I,1) +VY(I)*DIR2(I,2)+VZ(I)*DIR2(I,3)
-            VV  = MAX(EM30,V2)
+            VV  = FVEL*MAX(EM30,V2)
             IF(VV>=0.AND.VV<=FRIC_COEFS2(I,5)) THEN
               DMU = FRIC_COEFS2(I,3)-FRIC_COEFS2(I,1)
               VV1 = VV / FRIC_COEFS2(I,5)
@@ -2245,7 +2250,7 @@ C---        Exponential decay model
             V2 = (VX(I) - N1(I)*AA)**2
      .         + (VY(I) - N2(I)*AA)**2
      .         + (VZ(I) - N3(I)*AA)**2
-            VV = SQRT(MAX(EM30,V2))
+            VV = FVEL*SQRT(MAX(EM30,V2))
             XMU(I) = FRIC_COEFS(I,1)
      .             + (FRICC(I)-FRIC_COEFS(I,1))*EXP(-FRIC_COEFS(I,2)*VV)
             XMU(I) = MAX(XMU(I),EM30)
@@ -2256,12 +2261,12 @@ c
             I = INDEXORTH(K)
 c
             V2 = VX(I)*DIR1(I,1) +VY(I)*DIR1(I,2)+VZ(I)*DIR1(I,3)
-            VV  = MAX(EM30,V2)
+            VV  = FVEL*MAX(EM30,V2)
             XMU(I) = FRICC(I)
      .             + (FRIC_COEFS(I,1)-FRICC(I))*EXP(-FRIC_COEFS(I,2)*VV)
 c
             V2 = VX(I)*DIR2(I,1) +VY(I)*DIR2(I,2)+VZ(I)*DIR2(I,3)
-            VV  = MAX(EM30,V2)
+            VV  = FVEL*MAX(EM30,V2)
             XMU2(I) = FRIC_COEFS2(I,1)
      .             + (FRICC2(I)-FRIC_COEFS2(I,1))*EXP(-FRIC_COEFS2(I,2)*VV)
 
