@@ -42,7 +42,8 @@ Copyright>        https://www.siemens.com/en-us/products/simcenter/mechanical-si
      1        IPARI      ,STFAC      ,FRIGAP     ,NOINT       ,NI             ,
      2        IGRSLIN    ,SENSORS    ,DEF_INTER  ,TITR        ,
      3        NOM_OPT    ,UNITAB     ,LSUBMODEL  ,NOM_OPTFRIC ,INTBUF_FRIC_TAB,
-     4        ID_TYPE19  ,NPARI      ,NPARIR     ,LNOPT1      ,ITHERM_FE  ,INTHEAT)
+     4        ID_TYPE19  ,NPARI      ,NPARIR     ,LNOPT1      ,ITHERM_FE  ,INTHEAT    ,
+     5        IS_DYNA    )
 C============================================================================
 C     
 C-----------------------------------------------
@@ -75,6 +76,7 @@ C-----------------------------------------------
       INTEGER IPARI(NPARI),DEF_INTER(100),ID_TYPE19
       INTEGER,INTENT(IN)    :: ITHERM_FE
       INTEGER,INTENT(INOUT) :: INTHEAT
+      INTEGER,INTENT(IN) :: IS_DYNA !< 1 if the input deck is an LS-DYNA deck
       my_real STFAC
       my_real FRIGAP(NPARIR)
       CHARACTER(LEN=NCHARTITLE) :: TITR
@@ -247,6 +249,8 @@ C
         CALL DEFINTER(KEY1     ,INACTI    ,IASSIGN   ,IPRINT   ,
      .                NTYP     ,DEF_INTER)
 C
+C       LS-DYNA has no viscous friction : converted contacts get the stiffness (incremental) form
+        IF (IFORM==0 .AND. IS_DYNA==1) IFORM = 2
         IF (NTYP == 19) THEN
             MODFR = IFORM
             KEY1='MODFR'

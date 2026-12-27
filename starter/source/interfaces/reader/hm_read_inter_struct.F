@@ -60,7 +60,7 @@ Copyright>        https://www.siemens.com/en-us/products/simcenter/mechanical-si
      8        NPARI       ,NPARIR         ,NPTS       ,
      9        LNOPT1      ,LTITR          ,NINTER25   ,
      .        NGRNOD      ,NGRBRIC        ,NSURF      ,NSLIN    ,
-     .        ITHERM_FE   ,INTHEAT   )
+     .        ITHERM_FE   ,INTHEAT        ,IS_DYNA    )
 C-----------------------------------------------
 C   D e s r i p t i o n
 C-----------------------------------------------
@@ -90,6 +90,7 @@ C-----------------------------------------------
       INTEGER,INTENT(IN) :: SNPC, SNPC1 !< array size (NPC and NPC1)
       INTEGER,INTENT(IN) :: ITHERM_FE
       INTEGER,INTENT(INOUT) :: INTHEAT
+      INTEGER,INTENT(IN) :: IS_DYNA !< 1 if the input deck is an LS-DYNA deck
       INTEGER,INTENT(INOUT) :: NINTER25
       TYPE (SUBMODEL_DATA), DIMENSION(NSUBMOD),INTENT(IN) :: LSUBMODEL
       TYPE (UNIT_TYPE_),INTENT(IN) ::UNITAB 
@@ -224,7 +225,8 @@ C---------------------------------------------------------------
      1        IPARI      ,STFAC      ,FRIGAP     ,NOINT      ,NI       ,
      2        IGRSLIN    ,SENSORS    ,DEF_INTER  ,TITR       ,
      3        NOM_OPT    ,UNITAB     ,LSUBMODEL  ,NOM_OPTFRIC,INTBUF_FRIC_TAB,
-     4        ID_TYPE19  ,NPARI      ,NPARIR     ,LNOPT1  ,ITHERM_FE  ,INTHEAT)
+     4        ID_TYPE19  ,NPARI      ,NPARIR     ,LNOPT1  ,ITHERM_FE  ,INTHEAT,
+     5        IS_DYNA    )
 
           CASE ('TYPE10')
              NTYP = 10
@@ -246,7 +248,7 @@ C---------------------------------------------------------------
      3           DEF_INTER  ,NPC1       ,SENSORS    ,UNITAB    ,LSUBMODEL  ,
      4           TITR       ,NOM_OPTFRIC,INTBUF_FRIC_TAB,NPC   ,TF         ,
      5           ID_TYPE19  ,NPARI      ,NPARIR     ,SNPC      ,SNPC1      ,
-     6           LNOPT1     ,NPTS       ,ITHERM_FE  ,INTHEAT   )
+     6           LNOPT1     ,NPTS       ,ITHERM_FE  ,INTHEAT   ,IS_DYNA    )
 
           CASE ('TYPE6')
              NTYP = 6

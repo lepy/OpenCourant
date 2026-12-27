@@ -7161,7 +7161,7 @@ C--------------------------------------------------------------
      6           INTBUF_FRIC_TAB ,LSUBMODEL,TF         ,NPTS       ,NPARI                         ,
      7           KLOADPINTER     ,DGAPINT  ,INTERFACES ,SITAB      ,NPARIR                        ,
      8           SITABM1         ,SISKWN   ,LISKN      ,SNPC       ,SNPC1      ,
-     9           GLOB_THERM%ITHERM_FE,GLOB_THERM%INTHEAT)
+     9           GLOB_THERM%ITHERM_FE,GLOB_THERM%INTHEAT,IS_DYNA)
 C
        IF(.NOT. ALLOCATED(ALE_CONNECTIVITY%NALE)) ALLOCATE(ALE_CONNECTIVITY%NALE(0))
 
