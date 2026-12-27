@@ -68,7 +68,7 @@ C-----------------------------------------------
       INTEGER CS_LOC(MVSIZ), CM_LOC(MVSIZ),N1(MVSIZ), N2(MVSIZ)
       my_real
      .   STIGLO,A(3,*), MS(*), V(3,*),
-     .   GAPV(*),PENIS(2,*), PENIM(2,*),GAP, FRIC,SCALK
+     .   GAPV(*),PENIS(2,*), PENIM(2,*),GAP, FRIC(*),SCALK
       my_real
      .   HS1(MVSIZ), HS2(MVSIZ), HM1(MVSIZ), HM2(MVSIZ),
      .   NX(MVSIZ), NY(MVSIZ), NZ(MVSIZ), STIF(MVSIZ),
@@ -231,7 +231,7 @@ C---------------------------------
          Q(2,1,I)=Q(3,2,I)*Q(1,3,I)-Q(3,3,I)*Q(1,2,I)
          Q(2,2,I)=Q(3,3,I)*Q(1,1,I)-Q(3,1,I)*Q(1,3,I)
          Q(2,3,I)=Q(3,1,I)*Q(1,2,I)-Q(3,2,I)*Q(1,1,I)
-         FACT(I)=FRIC
+         FACT(I)=FRIC(I)
         ELSE
          FACT(I)=ZERO
         ENDIF

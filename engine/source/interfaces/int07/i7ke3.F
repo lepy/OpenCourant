@@ -39,11 +39,12 @@ Copyright>        https://www.siemens.com/en-us/products/simcenter/mechanical-si
      1                   IPARI ,INTBUF_TAB,X    ,NIN   ,
      2                   NUM_IMP,CAND_N,CAND_E     ,INDEX2,
      3                   IDDL  ,K_DIAG ,K_LT ,IADK ,JDIK  ,
-     4                   GAP_IMP,LREM  )
+     4                   GAP_IMP,LREM  ,INTBUF_FRIC_TAB)
 C-----------------------------------------------
 C   M o d u l e s 
 C-----------------------------------------------
       USE INTBUFDEF_MOD
+      USE INTBUF_FRIC_MOD , ONLY : INTBUF_FRIC_STRUCT_
 C-----------------------------------------------
 C   I m p l i c i t   T y p e s
 C-----------------------------------------------
@@ -70,6 +71,7 @@ C     REAL
       my_real 
      .  A(3,*), MS(*), V(3,*),X(*),K_DIAG(*),K_LT(*) 
       TYPE(INTBUF_STRUCT_) INTBUF_TAB
+      TYPE(INTBUF_FRIC_STRUCT_) ,DIMENSION(NINTERFRIC) ,INTENT(IN) :: INTBUF_FRIC_TAB
 C-----------------------------------------------
 C   L o c a l   V a r i a b l e s
 C-----------------------------------------------
@@ -100,7 +102,7 @@ C     REAL
      .   GAPV(MVSIZ),VXI(MVSIZ),VYI(MVSIZ),VZI(MVSIZ),
      .    MSI(MVSIZ),KI11(9,MVSIZ),KJ11(9,MVSIZ),
      .    KK11(9,MVSIZ),KL11(9,MVSIZ),KI12(9,MVSIZ),
-     .    KJ12(9,MVSIZ),KK12(9,MVSIZ),KL12(9,MVSIZ)
+     .    KJ12(9,MVSIZ),KK12(9,MVSIZ),KL12(9,MVSIZ),FRICT(MVSIZ)
       INTEGER :: NSN,NTY
 C
       NSN   =IPARI(5,NIN)
@@ -159,7 +161,12 @@ C
      A                  IX2    ,IX3    ,IX4    ,NSVG   ,STIF   ,
      B                  I3N    ,GAPV   ,INACTI ,INTBUF_TAB%CAND_P  ,
      C                  INDEX2(NFT+1))
-            CALL I7KEG3(JLT    ,A      ,V      ,MS    ,FRIC   ,
+            CALL IMP_FRICT(
+     1                  JLT    ,NIN    ,NSN    ,IPARI(72,NIN),IPARI(30,NIN),
+     2                  CAND_N(NFT+1)  ,CAND_E(NFT+1)  ,FRIC   ,
+     3                  INTBUF_TAB%FRIC_P,INTBUF_TAB%IPARTFRICS,
+     4                  INTBUF_TAB%IPARTFRICM,INTBUF_FRIC_TAB,FRICT )
+            CALL I7KEG3(JLT    ,A      ,V      ,MS    ,FRICT  ,
      1                  NX1    ,NX2    ,NX3    ,NX4   ,NY1    ,
      2                  NY2    ,NY3    ,NY4    ,NZ1   ,NZ2    ,
      3                  NZ3    ,NZ4    ,LB1    ,LB2   ,LB3    ,
@@ -796,4 +803,105 @@ Cfor diag_ss
        END IF
 C
        RETURN
+      END
+!||====================================================================
+!||    imp_frict                  ../engine/source/interfaces/int07/i7ke3.F
+!||--- called by ------------------------------------------------------
+!||    i11ke3                     ../engine/source/interfaces/int11/i11ke3.F
+!||    i7ke3                      ../engine/source/interfaces/int07/i7ke3.F
+!||--- calls      -----------------------------------------------------
+!||    frictionparts_model_isot   ../engine/source/interfaces/int07/frictionparts_model.F
+!||--- uses       -----------------------------------------------------
+!||    intbuf_fric_mod            ../common_source/modules/interfaces/intbuf_fric_mod.F90
+!||    tri7box                    ../engine/share/modules/tri7box.F
+!||====================================================================
+      SUBROUTINE IMP_FRICT(
+     1                  JLT    ,NIN    ,NSN    ,INTFRIC,MFROT  ,
+     2                  CAND_N ,CAND_E ,FRIC   ,FRIC_P ,IPARTFRICS,
+     3                  IPARTFRICM     ,INTBUF_FRIC_TAB,FRICT  )
+C-----------------------------------------------
+C   D e s c r i p t i o n
+C-----------------------------------------------
+C   Friction coefficient of each contact for the implicit tangent matrix :
+C   value of the friction law at zero sliding velocity and zero pressure,
+C   taken from the interface or from its /FRICTION model
+C-----------------------------------------------
+C   M o d u l e s
+C-----------------------------------------------
+      USE TRI7BOX
+      USE INTBUF_FRIC_MOD , ONLY : INTBUF_FRIC_STRUCT_
+C-----------------------------------------------
+C   I m p l i c i t   T y p e s
+C-----------------------------------------------
+#include      "implicit_f.inc"
+C-----------------------------------------------
+C   G l o b a l   P a r a m e t e r s
+C-----------------------------------------------
+#include      "mvsiz_p.inc"
+C-----------------------------------------------
+C   C o m m o n   B l o c k s
+C-----------------------------------------------
+#include      "com04_c.inc"
+C-----------------------------------------------
+C   D u m m y   A r g u m e n t s
+C-----------------------------------------------
+      INTEGER ,INTENT(IN) :: JLT,NIN,NSN,INTFRIC,MFROT
+      INTEGER ,INTENT(IN) :: CAND_N(*),CAND_E(*),IPARTFRICS(*),IPARTFRICM(*)
+      my_real ,INTENT(IN) :: FRIC,FRIC_P(10)
+      TYPE(INTBUF_FRIC_STRUCT_) ,DIMENSION(NINTERFRIC) ,INTENT(IN) :: INTBUF_FRIC_TAB
+      my_real ,INTENT(OUT) :: FRICT(MVSIZ)
+C-----------------------------------------------
+C   L o c a l   V a r i a b l e s
+C-----------------------------------------------
+      INTEGER I,NI,IBID(MVSIZ),IPARTFRICSI(MVSIZ),IPARTFRICMI(MVSIZ)
+      my_real FRIC_COEFS(MVSIZ,10),VISCFFRIC(MVSIZ),BID(MVSIZ)
+C-----------------------------------------------
+      FRICT(1:JLT) = FRIC
+      FRIC_COEFS(1:JLT,1:10) = ZERO
+      IF (INTFRIC == 0) THEN
+        IF (MFROT /= 0) THEN
+          DO I=1,JLT
+            FRIC_COEFS(I,1:10) = FRIC_P(1:10)
+          ENDDO
+        ENDIF
+      ELSEIF (INTBUF_FRIC_TAB(INTFRIC)%IORTHFRIC == 0) THEN
+        DO I=1,JLT
+          NI = CAND_N(I)
+          IF (NI <= NSN) THEN
+            IPARTFRICSI(I) = IPARTFRICS(NI)
+          ELSE
+            IPARTFRICSI(I) = IPARTFRICSFI(NIN)%P(NI-NSN)
+          ENDIF
+          IPARTFRICMI(I) = IPARTFRICM(CAND_E(I))
+        ENDDO
+        IBID(1:JLT) = 0
+        BID(1:JLT) = ZERO
+        CALL FRICTIONPARTS_MODEL_ISOT(
+     1    INTFRIC   ,JLT       ,IPARTFRICSI ,IPARTFRICMI ,
+     2    INTBUF_FRIC_TAB(INTFRIC)%ADPARTS_FRIC ,
+     3    INTBUF_FRIC_TAB(INTFRIC)%NSETPRTS ,
+     4    INTBUF_FRIC_TAB(INTFRIC)%TABCOUPLEPARTS_FRIC ,
+     5    INTBUF_FRIC_TAB(INTFRIC)%S_TABPARTS_FRIC ,
+     6    INTBUF_FRIC_TAB(INTFRIC)%TABPARTS_FRIC ,
+     7    INTBUF_FRIC_TAB(INTFRIC)%TABCOEF_FRIC ,
+     8    FRIC      ,ZERO      ,FRIC_P      ,FRIC_COEFS  ,FRICT  ,
+     9    VISCFFRIC ,7         ,MFROT       ,0           ,0      ,
+     A    0         ,ZERO      ,BID         ,IBID        ,BID    ,
+     B    BID       ,BID       ,BID         ,BID         ,BID    ,
+     C    IBID      ,IBID      ,IBID        ,IBID        ,0      )
+      ENDIF
+C
+      IF (MFROT == 2) THEN
+C---    Darmstad Law
+        DO I=1,JLT
+          FRICT(I) = MAX(ZERO,FRICT(I) + FRIC_COEFS(I,5))
+        ENDDO
+      ELSEIF (MFROT == 3) THEN
+C---    Renard Law
+        DO I=1,JLT
+          FRICT(I) = MAX(ZERO,FRIC_COEFS(I,1))
+        ENDDO
+      ENDIF
+C
+      RETURN
       END

@@ -38,11 +38,12 @@ Copyright>        https://www.siemens.com/en-us/products/simcenter/mechanical-si
      1      A         ,V        ,MS        ,IPARI   ,INTBUF_TAB,
      2      X        ,NIN       ,NUM_IMP ,CAND_N    ,
      3      CAND_E    ,IDDL     ,K_DIAG    ,K_LT    ,IADK      ,
-     4      JDIK     ,GAP_IMP   ,LREM      ,ITAB    ) 
+     4      JDIK     ,GAP_IMP   ,LREM      ,ITAB    ,INTBUF_FRIC_TAB)
 C-----------------------------------------------
 C   M o d u l e s
 C-----------------------------------------------
       USE INTBUFDEF_MOD
+      USE INTBUF_FRIC_MOD , ONLY : INTBUF_FRIC_STRUCT_
 C-----------------------------------------------
 C   I m p l i c i t   T y p e s
 C-----------------------------------------------
@@ -55,6 +56,7 @@ C-----------------------------------------------
 C   C o m m o n   B l o c k s
 C-----------------------------------------------
 #include      "com01_c.inc"
+#include      "com04_c.inc"
 #include      "com08_c.inc"
 #include      "param_c.inc"
 #include      "impl2_c.inc"
@@ -70,6 +72,7 @@ C     REAL
      .   K_DIAG(*),K_LT(*),GAP_IMP
 
       TYPE(INTBUF_STRUCT_) INTBUF_TAB
+      TYPE(INTBUF_FRIC_STRUCT_) ,DIMENSION(NINTERFRIC) ,INTENT(IN) :: INTBUF_FRIC_TAB
 C-----------------------------------------------
 C   L o c a l   V a r i a b l e s
 C-----------------------------------------------
@@ -94,7 +97,8 @@ C     REAL
      .     MS1(MVSIZ),  MS2(MVSIZ),  MM1(MVSIZ),  MM2(MVSIZ) ,
      .     K1I11(9,MVSIZ),K1J11(9,MVSIZ),K2I11(9,MVSIZ),
      .     K2J11(9,MVSIZ),K1I12(9,MVSIZ),K1J12(9,MVSIZ),
-     .     K2I12(9,MVSIZ),K2J12(9,MVSIZ),OFF(MVSIZ),BID(MVSIZ)
+     .     K2I12(9,MVSIZ),K2J12(9,MVSIZ),OFF(MVSIZ),BID(MVSIZ),
+     .     FRICT(MVSIZ)
       INTEGER :: NRTS
 C-----------------------------------------------
       IF(NUM_IMP==0) RETURN
@@ -152,8 +156,13 @@ C
      7        VYS1   ,VYS2  ,VZS1  ,VZS2  ,VXM1  ,
      8        VXM2   ,VYM1  ,VYM2  ,VZM1  ,VZM2  ,
      9        MS1    ,MS2   ,MM1   ,MM2   ,GAPV  )
+          CALL IMP_FRICT(
+     1        JLT    ,NIN    ,NRTS   ,IPARI(72),0     ,
+     2        CAND_N(NFT+1)  ,CAND_E(NFT+1)    ,FRIC  ,
+     3        INTBUF_TAB%FRIC_P,INTBUF_TAB%IPARTFRICS ,
+     4        INTBUF_TAB%IPARTFRICM,INTBUF_FRIC_TAB   ,FRICT )
           CALL I11KEG3(
-     1  JLT          ,A      ,V         ,GAP     ,FRIC              ,
+     1  JLT          ,A      ,V         ,GAP     ,FRICT             ,
      2  MS           ,CAND_N(NFT+1),CAND_E(NFT+1),STIGLO  ,STIF     ,
      3  HS1          ,HS2          ,HM1          ,HM2     ,NX       ,
      4  NY           ,NZ           ,GAPV,INTBUF_TAB%PENIS,INTBUF_TAB%PENIM,
