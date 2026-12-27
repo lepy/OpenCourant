@@ -248,6 +248,8 @@ C--- Corresponding Friction model
          NSETPRTS =   INTBUF_FRIC_TAB(INTFRIC)%NSETPRTS
          NPARTFRIC =   INTBUF_FRIC_TAB(INTFRIC)%S_TABPARTS_FRIC
          IORTHFRIC = INTBUF_FRIC_TAB(INTFRIC)%IORTHFRIC
+C        type 11 only uses the Coulomb coefficient, the law sets the length of the table entries
+         MFROT = INTBUF_FRIC_TAB(INTFRIC)%FRICMOD
       ELSE
          TABCOUPLEPARTS_FRIC  => TABCOUPLEPARTS_FRIC_BID
          TABPARTS_FRIC  => TABPARTS_FRIC_BID
