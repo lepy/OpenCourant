@@ -51,7 +51,7 @@ Copyright>        https://www.siemens.com/en-us/products/simcenter/mechanical-si
      6           INTBUF_FRIC_TAB ,LSUBMODEL,TF         ,NPTS       ,NPARI      ,
      7           KLOADPINTER     ,DGAPINT  ,INTERFACES ,SITAB      ,NPARIR     ,
      8           SITABM1         ,SISKWN   ,LISKN      ,SNPC       ,SNPC1      ,
-     9           ITHERM_FE       ,INTHEAT  )
+     9           ITHERM_FE       ,INTHEAT  ,IS_DYNA    )
 C-----------------------------------------------
 C   D e s c r i p t i o n
 C-----------------------------------------------
@@ -93,6 +93,7 @@ C-----------------------------------------------
       INTEGER,INTENT(IN)    :: LISKN, SISKWN !< array size (ISKN)
       INTEGER,INTENT(IN)    :: ITHERM_FE
       INTEGER,INTENT(INOUT) :: INTHEAT
+      INTEGER,INTENT(IN) :: IS_DYNA !< 1 if the input deck is an LS-DYNA deck
       TYPE (UNIT_TYPE_),INTENT(IN) ::UNITAB
       INTEGER NOM_OPT(LNOPT1,*)
       INTEGER IPARI(NPARI,NINTER), ITAB(NUMNOD), ITABM1(SITABM1),NPC(SNPC),ISKN(SISKWN),
@@ -222,7 +223,7 @@ C--------------------------------------------------
      8          NPARI        ,NPARIR         ,NPTS           ,
      9          LNOPT1       ,LTITR          ,NINTER25       ,
      .          NGRNOD       ,NGRBRIC        ,NSURF          ,NSLIN        ,
-     .          ITHERM_FE    ,INTHEAT        )
+     .          ITHERM_FE    ,INTHEAT        ,IS_DYNA      )
 
         END SELECT
 
