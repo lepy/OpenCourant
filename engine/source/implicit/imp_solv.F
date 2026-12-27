@@ -1005,7 +1005,7 @@ Ctmp-------A n'est pas modifie ici -------------------
      B      ITOK      ,D_IMP     ,LB        ,GAP       ,DIRUL     ,
      C      NT_RW     ,NUM_IMP1  ,IRBE3     ,LRBE3     ,FRBE3     ,
      D      NSS3      ,ISS3      ,IRBE2     ,LRBE2     ,NSB2      ,
-     E      ISB2      )
+     E      ISB2      ,INTERFACES%INTBUF_FRIC_TAB)
           ELSEIF (ISMDISP>0.AND.ILINE==0) THEN
             CALL IMP_INT_K(A     ,V         ,
      1      ICODT     ,ICODR     ,ISKEW     ,IBFV      ,NPC       ,
@@ -1021,7 +1021,7 @@ Ctmp-------A n'est pas modifie ici -------------------
      B      ITOK      ,D_IMP     ,LB        ,GAP       ,DIRUL     ,
      C      NT_RW     ,NUM_IMP1  ,IRBE3     ,LRBE3     ,FRBE3     ,
      D      NSS3      ,ISS3      ,IRBE2     ,LRBE2     ,NSB2      ,
-     E      ISB2      )
+     E      ISB2      ,INTERFACES%INTBUF_FRIC_TAB)
           ELSE
             CALL IMP_INT_K(A     ,V         ,
      1      ICODT     ,ICODR     ,ISKEW     ,IBFV      ,NPC       ,
@@ -1037,7 +1037,7 @@ Ctmp-------A n'est pas modifie ici -------------------
      B      ITOK      ,D_IMP     ,LB        ,GAP       ,DIRUL     ,
      C      NT_RW     ,NUM_IMP1  ,IRBE3     ,LRBE3     ,FRBE3     ,
      D      NSS3      ,ISS3      ,IRBE2     ,LRBE2     ,NSB2      ,
-     E      ISB2      )
+     E      ISB2      ,INTERFACES%INTBUF_FRIC_TAB)
           ENDIF
           IF (IMON>0) CALL STOPTIME(TIMERS,31)
 C
@@ -3137,7 +3137,8 @@ C------------------------------------------
      N  FRWL6  ,IRBE2  ,LRBE2  ,ICFIELD,LCFIELD,CFIELD,ELBUF_TAB,WEIGHT_MD,
      O  STACK  ,DIMFB  ,FBSAV6 ,STABSEN,TABSENSOR,DRAPE_SH4N,DRAPE_SH3N,H3D_DATA,
      P  NDDL0  ,NNZK0  ,IMPBUF_TAB,CPTREAC,FTHREAC,NODREAC,DRAPEG,TH_SURF ,
-     Q  DPL0CLD,VEL0CLD,SNPC,STF, WFEXT_MD,IGRSURF)
+     Q  DPL0CLD,VEL0CLD,SNPC,STF, WFEXT_MD,IGRSURF,
+     R  INTBUF_FRIC_TAB)
 C-----------------------------------------------
 C   M o d u l e s
 C-----------------------------------------------
@@ -3147,6 +3148,7 @@ C-----------------------------------------------
         USE IMP_WORKI
         USE ELBUFDEF_MOD
         USE INTBUFDEF_MOD
+        USE INTBUF_FRIC_MOD , ONLY : INTBUF_FRIC_STRUCT_
         USE STACK_MOD
         USE H3D_MOD
         USE IMPBUFDEF_MOD
@@ -3182,6 +3184,7 @@ C-----------------------------------------------
         INTEGER ,INTENT(IN) :: SNPC    !< size of NPC
         INTEGER ,INTENT(IN) :: STF     !< size of TF / Tabulated function array
         INTEGER ,INTENT(IN) :: NSENSOR
+        TYPE(INTBUF_FRIC_STRUCT_) ,DIMENSION(NINTERFRIC) ,INTENT(IN) :: INTBUF_FRIC_TAB
         INTEGER ITASK,ICODE(*), ISKEW(*), ISKWN(LISKN,*),ITABM1(*),
      .          IPART(*),IXS(*),IXQ(NIXQ,*),IXC(NIXC,*), IXT(NIXT,*),
      .          IXP(NIXP,*),IXR(NIXR,*), IXTG(NIXTG,*), IXTG1(4,*),
@@ -3611,7 +3614,7 @@ C----------------------------------
      B    ITOK      ,D_IMP     ,LB         ,GAP       ,DIRUL     ,
      C    NT_RW     ,IBID      ,IRBE3      ,LRBE3     ,FRBE3     ,
      D    NSS3      ,ISS3      ,IRBE2      ,LRBE2     ,NSB2      ,
-     E    ISB2      )
+     E    ISB2      ,INTBUF_FRIC_TAB)
 C
           DEALLOCATE(NSS2,NSS3,NSB2)
           DEALLOCATE(ISS2,ISS3,ISB2)

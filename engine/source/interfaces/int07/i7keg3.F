@@ -70,7 +70,7 @@ C-----------------------------------------------
      .        NSVG(MVSIZ), INDEX(MVSIZ),ICURV(3)
       my_real
      .   A(3,*), MS(*), V(3,*),
-     .   STIGLO,CAND_P(*),FRIC,OFF(*),SCALK,
+     .   STIGLO,CAND_P(*),FRIC(*),OFF(*),SCALK,
      .   VXI(MVSIZ),VYI(MVSIZ),VZI(MVSIZ),MSI(MVSIZ)
       my_real
      .     NX1(MVSIZ), NX2(MVSIZ), NX3(MVSIZ), NX4(MVSIZ),
@@ -406,7 +406,7 @@ C    ---- Without friction first ---
          Q(2,1,I)=Q(3,2,I)*Q(1,3,I)-Q(3,3,I)*Q(1,2,I)
          Q(2,2,I)=Q(3,3,I)*Q(1,1,I)-Q(3,1,I)*Q(1,3,I)
          Q(2,3,I)=Q(3,1,I)*Q(1,2,I)-Q(3,2,I)*Q(1,1,I)
-         FACT(I)=FRIC
+         FACT(I)=FRIC(I)
         ELSE
          FACT(I)=ZERO
         ENDIF

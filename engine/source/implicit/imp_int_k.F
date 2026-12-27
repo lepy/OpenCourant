@@ -53,12 +53,13 @@ Copyright>        https://www.siemens.com/en-us/products/simcenter/mechanical-si
      B                      ITOK   ,UD    ,LB    ,GAPMIN,DIRUL  ,
      C                      NT_RW  ,NUM_IMP1,IRBE3,LRBE3,FRBE3  ,
      D                      NSS3   ,ISS3   ,IRBE2 ,LRBE2,NSB2   ,
-     E                      ISB2   ) 
+     E                      ISB2   ,INTBUF_FRIC_TAB)
 C-----------------------------------------------
 C   M o d u l e s
 C-----------------------------------------------
       USE IMP_INTTD
       USE INTBUFDEF_MOD
+      USE INTBUF_FRIC_MOD , ONLY : INTBUF_FRIC_STRUCT_
       USE IMP_INTBUF
       USE SENSOR_MOD
 C-----------------------------------------------
@@ -93,6 +94,7 @@ C-----------------------------------------------
      .  DIAG_I(*),LT_I(*),LB(*),UD(3,*),GAPMIN,XFRAME(NXFRAME,*),
      .  FRBE3(*)
       TYPE(INTBUF_STRUCT_) INTBUF_TAB(*)
+      TYPE(INTBUF_FRIC_STRUCT_) ,DIMENSION(NINTERFRIC) ,INTENT(IN) :: INTBUF_FRIC_TAB
       TYPE (SENSOR_STR_) ,DIMENSION(NSENSOR) ,INTENT(IN) :: SENSOR_TAB
 C-----------------------------------------------
 C   L o c a l   V a r i a b l e s
@@ -147,7 +149,7 @@ C
      1        IPARI     ,INTBUF_TAB(N) ,X       ,N  ,
      2        NUM_IMP1(N),NS_IMP1(IAD),NE_IMP1(IAD)   ,IND_IMP1(IAD),
      3        IDDLI     ,DIAG_I ,LT_I  , IADI     ,JDII   ,GAPMIN   ,
-     4        LREM(N)   )
+     4        LREM(N)   ,INTBUF_FRIC_TAB)
           ENDIF
           IAD=IAD+NUM_IMP1(N)
         ELSEIF(NTY==10)THEN
@@ -171,7 +173,7 @@ C
      1        IPARI(1,N),INTBUF_TAB(N) ,X       ,N     ,
      2        NUM_IMP1(N),NS_IMP1(IAD),NE_IMP1(IAD)   ,
      3        IDDLI     ,DIAG_I ,LT_I  , IADI     ,JDII   ,GAPMIN   ,
-     4        LREM(N)   ,ITAB   )
+     4        LREM(N)   ,ITAB   ,INTBUF_FRIC_TAB)
           ENDIF
           IAD=IAD+NUM_IMP1(N)
         ELSEIF(NTY==24) THEN
@@ -217,7 +219,7 @@ C
      1        IPARI     ,INTBUF_TAB(N) ,X       ,N ,
      2        NUM_IMP0  ,NS_IMP1(IAD),NE_IMP1(IAD)   ,IND_IMP1(IAD),
      3        IDDLI     ,DIAG_I ,LT_I  , IADI     ,JDII   ,GAPMIN  ,
-     4        LREM(N)   )
+     4        LREM(N)   ,INTBUF_FRIC_TAB)
           ENDIF
           IAD=IAD+NUM_IMP0
         ELSEIF(NTY==10)THEN
@@ -241,7 +243,7 @@ C
      1        IPARI(1,N),INTBUF_TAB(N) ,X       ,N  ,
      2        NUM_IMP0  ,NS_IMP1(IAD),NE_IMP1(IAD)   ,
      3        IDDLI     ,DIAG_I ,LT_I  , IADI     ,JDII   ,GAPMIN   ,
-     4        LREM(N)   ,ITAB   )
+     4        LREM(N)   ,ITAB   ,INTBUF_FRIC_TAB)
           ENDIF
           IAD=IAD+NUM_IMP0
         ELSEIF(NTY==24) THEN
@@ -306,7 +308,7 @@ C
      1        IPARI     ,INTBUF_TAB(N) ,X       ,N  ,
      2        NUM_IMP(N),NS_IMP(IAD),NE_IMP(IAD)   ,INDEX2(IAD),
      3        IDDLI     ,DIAG_I ,LT_I  , IADI     ,JDII   ,GAPMIN   ,
-     4        LREM(N)   )
+     4        LREM(N)   ,INTBUF_FRIC_TAB)
           ENDIF
           IAD=IAD+NUM_IMP(N)
         ELSEIF(NTY==10)THEN
@@ -330,7 +332,7 @@ C
      1        IPARI(1,N),INTBUF_TAB(N) ,X       ,N   ,
      2        NUM_IMP(N),NS_IMP(IAD),NE_IMP(IAD)   ,
      3        IDDLI     ,DIAG_I ,LT_I  , IADI     ,JDII   ,GAPMIN    ,
-     4        LREM(N)   ,ITAB   )
+     4        LREM(N)   ,ITAB   ,INTBUF_FRIC_TAB)
           ENDIF
           IAD=IAD+NUM_IMP(N)
         ELSEIF(NTY==24) THEN
