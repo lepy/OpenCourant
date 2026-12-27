@@ -77,7 +77,7 @@ C-----------------------------------------------
 C   L o c a l   V a r i a b l e s
 C-----------------------------------------------
       INTEGER NOINT, I_STOK,JLT , NFT, IGAP, 
-     .        IDESAC, IGSTI, IBID
+     .        IDESAC, IGSTI, IBID, MFROT
       INTEGER N1(MVSIZ), N2(MVSIZ), M1(MVSIZ), M2(MVSIZ)
 C     REAL
       my_real
@@ -115,6 +115,8 @@ C
       IF(STARTT>TT) RETURN
       IF(TT>STOPT)  RETURN
 C
+      MFROT = 0
+      IF (IPARI(72) > 0) MFROT = INTBUF_FRIC_TAB(IPARI(72))%FRICMOD
       FRIC =INTBUF_TAB%VARIABLES(1)
       GAP  =INTBUF_TAB%VARIABLES(2)
       GAPMIN=INTBUF_TAB%VARIABLES(13)
@@ -157,7 +159,7 @@ C
      8        VXM2   ,VYM1  ,VYM2  ,VZM1  ,VZM2  ,
      9        MS1    ,MS2   ,MM1   ,MM2   ,GAPV  )
           CALL IMP_FRICT(
-     1        JLT    ,NIN    ,NRTS   ,IPARI(72),0     ,
+     1        JLT    ,NIN    ,NRTS   ,IPARI(72),MFROT ,
      2        CAND_N(NFT+1)  ,CAND_E(NFT+1)    ,FRIC  ,
      3        INTBUF_TAB%FRIC_P,INTBUF_TAB%IPARTFRICS ,
      4        INTBUF_TAB%IPARTFRICM,INTBUF_FRIC_TAB   ,FRICT )

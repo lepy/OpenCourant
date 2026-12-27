@@ -248,7 +248,7 @@ C--- Corresponding Friction model
          NSETPRTS =   INTBUF_FRIC_TAB(INTFRIC)%NSETPRTS
          NPARTFRIC =   INTBUF_FRIC_TAB(INTFRIC)%S_TABPARTS_FRIC
          IORTHFRIC = INTBUF_FRIC_TAB(INTFRIC)%IORTHFRIC
-C        type 11 only uses the Coulomb coefficient, the law sets the length of the table entries
+C        type 11 has no velocity dependent friction, it uses the law at zero velocity
          MFROT = INTBUF_FRIC_TAB(INTFRIC)%FRICMOD
       ELSE
          TABCOUPLEPARTS_FRIC  => TABCOUPLEPARTS_FRIC_BID
@@ -371,6 +371,13 @@ C-------------------------------------------------------------------------------
      5   JJ         , TINT        ,TEMPI1           ,NPC          ,TF          ,
      6   TEMP       , HS1         ,HS2              ,HM1          ,HM2         ,
      7   N1         , N2          ,M1               ,M2           ,IFORM       )  
+      IF (MFROT == 2) THEN
+C---    Darmstad Law
+        FRICC(1:JLT) = MAX(ZERO,FRICC(1:JLT) + FRIC_COEFS(1:JLT,5))
+      ELSEIF (MFROT == 3) THEN
+C---    Renard Law
+        FRICC(1:JLT) = MAX(ZERO,FRIC_COEFS(1:JLT,1))
+      ENDIF
       IF(ITASK==1) CALL STOPTIME(TIMERS,MACRO_TIMER_FRIC)
 
       CALL I11FOR3(output,

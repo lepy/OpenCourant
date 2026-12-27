@@ -824,8 +824,7 @@ C   D e s c r i p t i o n
 C-----------------------------------------------
 C   Friction coefficient of each contact for the implicit tangent matrix :
 C   value of the friction law at zero sliding velocity and zero pressure,
-C   taken from the interface or from its /FRICTION model ;
-C   MFROT is the law used by the contact force (0 for type 11)
+C   taken from the interface or from its /FRICTION model
 C-----------------------------------------------
 C   M o d u l e s
 C-----------------------------------------------
@@ -886,7 +885,7 @@ C-----------------------------------------------
      6    INTBUF_FRIC_TAB(INTFRIC)%TABPARTS_FRIC ,
      7    INTBUF_FRIC_TAB(INTFRIC)%TABCOEF_FRIC ,
      8    FRIC      ,ZERO      ,FRIC_P      ,FRIC_COEFS  ,FRICT  ,
-     9    VISCFFRIC ,7         ,INTBUF_FRIC_TAB(INTFRIC)%FRICMOD ,0 ,0 ,
+     9    VISCFFRIC ,7         ,MFROT       ,0           ,0      ,
      A    0         ,ZERO      ,BID         ,IBID        ,BID    ,
      B    BID       ,BID       ,BID         ,BID         ,BID    ,
      C    IBID      ,IBID      ,IBID        ,IBID        ,0      )
