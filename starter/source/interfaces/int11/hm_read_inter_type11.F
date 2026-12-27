@@ -237,6 +237,8 @@ C
         CALL DEFINTER(KEY1    ,IGSTI    ,IASSIGN   ,IPRINT   ,
      .                NTYP     ,DEF_INTER)
 C
+C       LS-DYNA contacts use the shell thicknesses : variable gap, not limited by the edge length
+        IF (IGAP==0 .AND. IS_DYNA==1) IGAP = 1
         KEY1='IGAP'
         CALL DEFINTER(KEY1    ,IGAP    ,IASSIGN   ,IPRINT   ,
      .                NTYP     ,DEF_INTER)
